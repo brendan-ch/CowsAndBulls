@@ -13,5 +13,10 @@ struct CowsAndBullsApp: App {
         WindowGroup {
             ContentView()
         }
+        .windowResizability(.contentSize)
+        
+        // This is a special scene which will automatically take care of
+        // creating the dedicated settings view, keyboard shortcuts and everything
+        Settings(content: SettingsView.init)
     }
 }
