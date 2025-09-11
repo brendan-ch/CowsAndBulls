@@ -10,18 +10,18 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var guess = ""
-    
     @State private var guesses: [String] = []
-    
     @State private var answer = ""
-    
+    @State private var isGameOver = false
+    @State private var currentNumberOfGuesses = 0
+
     // TODO: Honor this setting
     @AppStorage("maximumGuesses") private var maximumGuesses = 100
+    
     @AppStorage("answerLength") private var answerLength = 4
     @AppStorage("enableHardMode") private var enableHardMode = false
     @AppStorage("showGuessCount") private var showGuessCount = false
 
-    @State private var isGameOver = false
     
     var body: some View {
         // Disable SwiftUI's automatic spacing, which works against
@@ -69,7 +69,7 @@ struct ContentView: View {
         .alert("You win!", isPresented: $isGameOver) {
             Button("OK", action: startNewGame)
         } message: {
-            Text("Congratulations! Click OK to continue.")
+            Text("Congratulations! You guessed in \(currentNumberOfGuesses) \(currentNumberOfGuesses == 1 ? "try" : "tries").")
         }
         .touchBar {
             HStack {
@@ -92,6 +92,7 @@ struct ContentView: View {
         }
         
         guesses.insert(guess, at: 0)
+        currentNumberOfGuesses += 1
         
         if result(for: guess).contains("\(answerLength)b") {
             isGameOver = true
@@ -126,6 +127,7 @@ struct ContentView: View {
         guess = ""
         guesses.removeAll()
         answer = ""
+        currentNumberOfGuesses = 0
         
         // Create range containing digits 0-9
         let range = (0...9).shuffled()
