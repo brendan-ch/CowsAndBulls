@@ -7,13 +7,22 @@
 
 import SwiftUI
 
+enum GameState {
+    case ongoing
+    case won
+    case lost
+}
 
 struct ContentView: View {
     @State private var guess = ""
     @State private var guesses: [String] = []
     @State private var answer = ""
-    @State private var isGameOver = false
+    @State private var gameState: GameState = .ongoing
     @State private var currentNumberOfGuesses = 0
+    
+    private var isGameOver: Bool {
+        gameState != .ongoing
+    }
 
     // TODO: Honor this setting
     @AppStorage("maximumGuesses") private var maximumGuesses = 100
@@ -66,10 +75,15 @@ struct ContentView: View {
         .onChange(of: answerLength) {
             startNewGame()
         }
-        .alert("You win!", isPresented: $isGameOver) {
+        .alert("You win!", isPresented: .constant(gameState == .won)) {
             Button("OK", action: startNewGame)
         } message: {
             Text("Congratulations! You guessed in \(currentNumberOfGuesses) \(currentNumberOfGuesses == 1 ? "try" : "tries").")
+        }
+        .alert("You lost.", isPresented: .constant(gameState == .lost)) {
+            Button("OK", action: startNewGame)
+        } message: {
+            Text("You ran out of guesses. Try again!")
         }
         .touchBar {
             HStack {
@@ -96,7 +110,9 @@ struct ContentView: View {
         currentNumberOfGuesses += 1
         
         if result(for: guess).contains("\(answerLength)b") {
-            isGameOver = true
+            gameState = .won
+        } else if currentNumberOfGuesses >= maximumGuesses {
+            gameState = .lost
         }
         
         guess = ""
@@ -129,6 +145,7 @@ struct ContentView: View {
         guesses.removeAll()
         answer = ""
         currentNumberOfGuesses = 0
+        gameState = .ongoing
         
         // Create range containing digits 0-9
         let range = (0...9).shuffled()
