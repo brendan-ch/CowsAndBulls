@@ -82,7 +82,8 @@ struct ContentView: View {
     
     func submitGuess() {
         guard Set(guess).count == answerLength,
-              guess.count == answerLength else {
+              guess.count == answerLength,
+              !guesses.contains(guess) else {
             return
         }
         
